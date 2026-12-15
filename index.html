@@ -68,6 +68,16 @@ html[data-hc="1"] .tchips button{border:2px solid #000!important;box-shadow:none
 #acc .ab span{display:block;font:500 12px/1.5 Inter,system-ui,sans-serif;color:var(--mut);margin:0;padding:0}
 #acc .ab b{display:inline;font:700 12px Inter,system-ui,sans-serif;color:var(--ink);margin:0}
 #acc .ab a{display:inline;font:600 12px Inter,system-ui,sans-serif;color:var(--acc);padding:0;min-height:0;text-decoration:underline}
+.t-say,#app .top .t-say,#fbRead .lis{display:none!important}
+#jp>.jt{display:flex!important;flex-wrap:wrap;gap:8px;margin:6px 0}#jp .jmb{display:none!important}
+.srow{display:flex;gap:8px;align-items:center}.srow .fld{flex:1;margin:8px 0}.smic{flex:none;width:50px;height:50px;border:0;border-radius:50%;background:var(--card);color:var(--ink);box-shadow:var(--sh)}.smic .ic{font-size:22px}.smic.on{background:var(--acc);color:#fff;animation:pls 1.2s infinite}
+.rstb{display:block;width:100%;min-height:46px;margin-top:12px;border:1.5px solid #d3122f;border-radius:12px;background:none;color:#d3122f;font:700 13px Inter,system-ui,sans-serif}
+#rst{position:fixed;inset:0;z-index:100050;background:rgba(10,14,21,.62);display:flex;align-items:center;justify-content:center;padding:16px}
+#rst .rbx{background:var(--card);color:var(--ink);border-radius:22px;padding:20px;max-width:420px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+#rst h2{margin:0 0 8px;font:800 20px Inter,system-ui,sans-serif}#rst p{margin:0 0 12px;font-size:14.5px;color:var(--mut);line-height:1.5}
+#rst .rck{display:flex;gap:10px;align-items:flex-start;margin:6px 0 10px;font-size:14px;line-height:1.4}#rst .rck input{width:22px;height:22px;flex:none;margin-top:1px}
+#rst .rlk{border:0;background:none;color:var(--acc);font:700 13px Inter,system-ui,sans-serif;text-decoration:underline;min-height:40px;padding:0;margin-bottom:6px}
+#rst .rrow{display:flex;gap:10px}#rst .rrow button{flex:1;min-height:50px;border:0;border-radius:14px;font:700 15px Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink)}#rst .rrow .rdn{background:#d3122f;color:#fff}
 </style>
 <script>
 (function(){try{var H=document.documentElement,g=function(k){try{return localStorage.getItem(k)}catch(e){return null}};
@@ -1484,29 +1494,28 @@ const CSS=`<style>
 .jpf{display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:6px 8px;margin:6px 0;font-size:13.5px}.jpf span{flex:1 1 100%;word-break:break-word}.jpf button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:7px;padding:6px 10px;font:600 13px system-ui,sans-serif;cursor:pointer}.jpo-btn{border:1px solid var(--line);background:none;color:var(--ink);border-radius:6px;padding:6px 10px;font:inherit;font-size:14px}
 .jcm{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;margin:8px 0}
 </style>`;
-function jShell(){const p=$('#jp');p.innerHTML=CSS+`<span class="tag">LHB · ENROUTE</span><h1>JPOs for troubleshooting</h1><p class="sub">One entry for each trouble, with the date of the order where the simulator material gives one. Orders differ between zonal railways: edit any entry, or add your own zonal JPO, so this list matches your zone. Always check the current printed JPO before acting. Use "Attach JPO PDF" on any fault to keep your zone's JPO PDF in the app and read it there.</p><label class="sub" style="display:block;margin:0 0 4px">My zonal railway</label><input id="jz" class="jin" placeholder="for example SCR, CR, NR" value="${esc(J.zone)}"><div class="ct" id="jch" style="margin-top:8px"></div><div class="jt"><button class="pri" data-ja="add">+ Add zonal JPO</button><button data-ja="copy">Copy list</button><button data-ja="restore">Restore defaults</button></div><div id="jlist"></div>${foot()}`;
- $('#jz').addEventListener('input',e=>{J.zone=e.target.value.trim();saveJ()});
- const fi=document.createElement('input');fi.type='file';fi.id='jpFile';fi.accept='application/pdf,.pdf';fi.multiple=true;fi.style.display='none';fi.onchange=()=>addFiles([...fi.files]);p.appendChild(fi)}
+function jShell(){const p=$('#jp');p.innerHTML=CSS+`<span class="tag">LHB · ENROUTE</span><h1>JPOs for troubleshooting</h1><p class="sub">One entry for each trouble, with the date of the order where the simulator material gives one. Orders differ between zonal railways, so always check the current printed JPO before acting. You can add a photo or a PDF of your zone's JPO to any fault to keep it in the app and read it there. Added files can be viewed but not changed or removed.</p><div class="ct" id="jch" style="margin-top:8px"></div><div class="jt"><button data-ja="copy">Copy list</button></div><div id="jlist"></div>${foot()}`;
+ 
+ const fi=document.createElement('input');fi.type='file';fi.id='jpFile';fi.accept='application/pdf,.pdf,image/*';fi.multiple=true;fi.style.display='none';fi.onchange=()=>addFiles([...fi.files]);p.appendChild(fi)}
 const foot=()=>`<div class="beta-contact" style="margin:18px 0 6px;padding:10px 12px;border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:8px;background:var(--card);font-size:14px;line-height:1.45"><b>Beta 1</b> - this is a trial version.<br>For modifications and mistakes, please write to <a href="mailto:${MAIL}?subject=LHB%20Simulator%20Beta%201%20feedback" style="color:var(--acc);font-weight:700">${MAIL}</a></div>${LS.fail?'<p class="sub">Your browser is not keeping saved data, so changes will be lost when you close this page.</p>':''}`;
 function jList(){
  $('#jch').innerHTML=[['all','All'],...TOP].map(([k,n])=>`<button class="${jf==k?'on':''}" data-ja="f" data-k="${k}">${esc(n)}</button>`).join('');
  const order=TOP.map(x=>x[0]);
  const L=J.items.filter(x=>jf=='all'||x.topic==jf).sort((a,b)=>order.indexOf(a.topic)-order.indexOf(b.topic)||(b.date||'').localeCompare(a.date||''));
- $('#jlist').innerHTML=L.length?L.map(x=>`<div class="jc"><span class="jb">${esc(TN[x.topic]||x.topic)}</span>${x.date?`<span class="jb dt">${fd(x.date)}</span>`:'<span class="jb nd">date not in source: add yours</span>'}${x.d?(x.m?'<span class="jb md">modified</span>':'<span class="jb">default</span>'):'<span class="jb us">added by you</span>'}<h3>${esc(x.title)}</h3><div class="mt">${esc([x.ref,x.zone||J.zone].filter(Boolean).join(' · '))||'no order number yet'}</div><p>${esc(x.sum)}</p>${(PM[x.id]||[]).map(f=>`<div class="jpf"><span>📄 ${esc(f.name)} <small>(${sz(f.size)})</small></span><button data-ja="view" data-id="${x.id}" data-pid="${f.id}">View</button><button data-ja="rmpdf" data-id="${x.id}" data-pid="${f.id}">Remove</button></div>`).join('')}<div class="ja"><button class="pri" data-ja="att" data-id="${x.id}">📄 ${(PM[x.id]||[]).length?'Attach another PDF':'Attach JPO PDF'}</button><button data-ja="edit" data-id="${x.id}">Edit</button>${x.d&&x.m?`<button data-ja="rev" data-id="${x.id}">Restore this default</button>`:''}<button data-ja="del" data-id="${x.id}">Delete</button></div></div>`).join(''):'<p class="sub">No JPOs here yet. Tap "+ Add zonal JPO".</p>'}
+ $('#jlist').innerHTML=L.length?L.map(x=>`<div class="jc"><span class="jb">${esc(TN[x.topic]||x.topic)}</span>${x.date?`<span class="jb dt">${fd(x.date)}</span>`:'<span class="jb nd">date not in source: add yours</span>'}${x.d?(x.m?'<span class="jb md">modified</span>':'<span class="jb">default</span>'):'<span class="jb us">added by you</span>'}<h3>${esc(x.title)}</h3><div class="mt">${esc([x.ref,x.zone||J.zone].filter(Boolean).join(' · '))||'no order number yet'}</div><p>${esc(x.sum)}</p>${(PM[x.id]||[]).map(f=>`<div class="jpf"><span>${f.img?"🖼":"📄"} ${esc(f.name)} <small>(${sz(f.size)})</small></span><button data-ja="view" data-id="${x.id}" data-pid="${f.id}">View</button></div>`).join('')}<div class="ja"><button class="pri" data-ja="att" data-id="${x.id}">📄 ${(PM[x.id]||[]).length?'Add another photo or PDF':'Add JPO photo or PDF'}</button></div></div>`).join(''):'<p class="sub">No JPOs here yet. Tap "+ Add zonal JPO".</p>'}
 const jFields=x=>[{l:'Topic',k:'topic',t:'select',o:TOP,v:x.topic||(jf!='all'?jf:'gen')},{l:'Title',k:'title',v:x.title||''},{l:'JPO / order number',k:'ref',v:x.ref||'',p:'for example JPO No. and file number'},{l:'Date of the order',k:'date',t:'date',v:x.date||''},{l:'Zonal railway',k:'zone',v:x.zone||J.zone||'',p:'for example SCR'},{l:'What the order says (your zone)',k:'sum',t:'area',v:x.sum||''}];
 let attId=null;
 async function addFiles(files){
  if(!attId)return;const id=attId;let n=0;
- for(const f of files){
-  if(!(/\.pdf$/i.test(f.name)||f.type=='application/pdf')){toast(f.name+' is not a PDF');continue}
-  if(f.size>40*1048576){toast(f.name+' is larger than 40 MB');continue}
-  const pid=uid();await pdfPut(pid,f.slice(0,f.size,'application/pdf'));
-  (PM[id]=PM[id]||[]).push({id:pid,name:f.name,size:f.size,t:Date.now()});n++}
- savePM();jList();if(n)toast(n+(n>1?' PDFs':' PDF')+' attached'+(PDFMEM?' (this session only: browser storage is blocked)':''))}
+ for(const f of files){const isImg=/^image\//.test(f.type)||/\.(jpe?g|png|webp|heic)$/i.test(f.name||''),isPdf=/\.pdf$/i.test(f.name||'')||f.type=='application/pdf';if(!isImg&&!isPdf){toast((f.name||'File')+' is not a photo or PDF');continue}if(f.size>40*1048576){toast((f.name||'File')+' is larger than 40 MB');continue}let blob=f.slice(0,f.size,'application/pdf'),nm=f.name||'JPO photo';if(isImg){try{blob=await shrinkImg(f)}catch(e){toast('Could not read this photo');continue}}const pid=uid();await pdfPut(pid,blob);(PM[id]=PM[id]||[]).push({id:pid,name:nm,size:blob.size,t:Date.now(),img:isImg?1:0});n++}
+ savePM();jList();if(n)toast(n+(n>1?' files':' file')+' added'+(PDFMEM?' (this session only: browser storage is blocked)':''))}
 async function viewPdf(id,pid){
  const m=(PM[id]||[]).find(f=>f.id==pid);if(!m)return;
  const blob=await pdfGet(pid);if(!blob){toast('This PDF is no longer stored on the device. Attach it again.');return}
+ if(m.img||(blob.type&&blob.type.indexOf('image/')==0)){openImg(m,blob);return}
  openViewer(m,blob)}
+function shrinkImg(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,1800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error('img')),'image/jpeg',.82)};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('img'))};im.src=u})}
+function openImg(m,blob){const old=$('#jpView');if(old)old.remove();const url=URL.createObjectURL(blob);const d=document.createElement('div');d.id='jpView';d.style.cssText='position:fixed;inset:0;z-index:99995;background:var(--bg);display:flex;flex-direction:column';d.innerHTML=`<div style="display:flex;gap:6px;align-items:center;padding:8px 10px;padding-top:calc(8px + env(safe-area-inset-top,0px));border-bottom:1px solid var(--line);background:var(--card)"><b style="flex:1;font-size:14px;word-break:break-word">${esc(m.name)}</b><button data-v="x" class="jpo-btn" style="background:var(--acc);color:#fff;border-color:var(--acc)">Close</button></div><div style="flex:1;overflow:auto;padding:8px;background:#111;touch-action:pan-x pan-y pinch-zoom"><img src="${url}" alt="${esc(m.name)}" style="display:block;width:100%;max-width:none;margin:auto;border-radius:6px"></div>`;d.onclick=e=>{if(e.target.closest('[data-v=x]')){URL.revokeObjectURL(url);d.remove()}};document.body.appendChild(d)}
 let PJ=null;
 async function loadPdfjs(){
  if(PJ)return PJ;
@@ -3703,7 +3712,7 @@ body{padding-top:calc(env(safe-area-inset-top,0px) + 50px)}
 .w.pane>.sub.cl{background:none!important;border:0!important;padding:0!important;box-shadow:none!important}
 #vc .zr{display:flex;align-items:center;gap:8px;margin:4px 0 8px}#vc .zr span{flex:1;font-size:12.5px;color:var(--mut)}#vc .zr button{width:44px;height:44px;border:0;border-radius:50%;background:var(--ink);color:var(--bg);font:700 22px/1 sans-serif}
 #rf .rt td:last-child{font-size:20px!important;font-weight:800!important;line-height:1.25!important;color:var(--ink)!important}#rf .rt td:first-child{font-size:13px!important;color:var(--mut)!important;font-weight:500!important}
-:root{--t-menu:"Menu";--t-say:"Listen";--t-steps:"Steps";--t-lists:"Lists";--t-jpo:"JPO";--t-back:"Back";--t-skip:"Skip";--t-dated:"Dated  ";--t-nd:"No date ·  add yours";}html[data-lg=te]{--t-menu:"మెనూ";--t-say:"వినండి";--t-steps:"దశలు";--t-lists:"జాబితాలు";--t-jpo:"JPO";--t-back:"వెనుకకు";--t-skip:"దాటవేయి";--t-dated:"తేదీ  ";--t-nd:"తేదీ లేదు ·  జోడించండి";}html[data-lg=hi]{--t-menu:"मेनू";--t-say:"सुनें";--t-steps:"चरण";--t-lists:"सूची";--t-jpo:"JPO";--t-back:"वापस";--t-skip:"छोड़ें";--t-dated:"दिनांक  ";--t-nd:"तारीख नहीं ·  जोड़ें";}#app .top button[data-ic=menu]::after{content:var(--t-menu)}#app .top button[data-ic=say]::after{content:var(--t-say)}#app .top button[data-ic=steps]::after{content:var(--t-steps)}#app .top button[data-ic=lists]::after{content:var(--t-lists)}#app .top button[data-ic=jpo]::after{content:var(--t-jpo)}#app .top button[data-ic=back]::after{content:var(--t-back)}#app .top button[data-ic=skip]::after{content:var(--t-skip)}#jp .jb.dt::before{content:var(--t-dated)}#jp .jb.nd::after{content:var(--t-nd)}html[data-lg=te] *,html[data-lg=hi] *{letter-spacing:0!important}html[data-lg=te] *{font-family:"Noto Sans Telugu","Nirmala UI",Gautami,system-ui,sans-serif}html[data-lg=hi] *{font-family:"Noto Sans Devanagari","Nirmala UI",Mangal,system-ui,sans-serif}.dtn{background:rgba(245,158,11,.16);color:var(--ink);border-radius:12px;padding:10px 12px;font-size:13px;margin:6px 0 10px}html[data-lg=en] .dtn{display:none}
+:root{--t-menu:"Menu";--t-say:"Listen";--t-steps:"Steps";--t-lists:"Lists";--t-jpo:"JPO";--t-back:"Back";--t-skip:"Skip";--t-dated:"Dated  ";--t-nd:"No date in source";}html[data-lg=te]{--t-menu:"మెనూ";--t-say:"వినండి";--t-steps:"దశలు";--t-lists:"జాబితాలు";--t-jpo:"JPO";--t-back:"వెనుకకు";--t-skip:"దాటవేయి";--t-dated:"తేదీ  ";--t-nd:"మూలంలో తేదీ లేదు";}html[data-lg=hi]{--t-menu:"मेनू";--t-say:"सुनें";--t-steps:"चरण";--t-lists:"सूची";--t-jpo:"JPO";--t-back:"वापस";--t-skip:"छोड़ें";--t-dated:"दिनांक  ";--t-nd:"स्रोत में तारीख नहीं";}#app .top button[data-ic=menu]::after{content:var(--t-menu)}#app .top button[data-ic=say]::after{content:var(--t-say)}#app .top button[data-ic=steps]::after{content:var(--t-steps)}#app .top button[data-ic=lists]::after{content:var(--t-lists)}#app .top button[data-ic=jpo]::after{content:var(--t-jpo)}#app .top button[data-ic=back]::after{content:var(--t-back)}#app .top button[data-ic=skip]::after{content:var(--t-skip)}#jp .jb.dt::before{content:var(--t-dated)}#jp .jb.nd::after{content:var(--t-nd)}html[data-lg=te] *,html[data-lg=hi] *{letter-spacing:0!important}html[data-lg=te] *{font-family:"Noto Sans Telugu","Nirmala UI",Gautami,system-ui,sans-serif}html[data-lg=hi] *{font-family:"Noto Sans Devanagari","Nirmala UI",Mangal,system-ui,sans-serif}.dtn{background:rgba(245,158,11,.16);color:var(--ink);border-radius:12px;padding:10px 12px;font-size:13px;margin:6px 0 10px}html[data-lg=en] .dtn{display:none}
 /* ---- display options: text size + high contrast ---- */
 #acc{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:12px;z-index:95}
 #acc>button{min-height:44px;min-width:56px;padding:0 14px;border:0;border-radius:999px;background:var(--card);color:var(--ink);box-shadow:var(--sh);font:700 15px Inter,system-ui,sans-serif}
@@ -3746,7 +3755,7 @@ const IC={"menu": ["Menu", "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\
 function fix(){try{const t=document.querySelector('#app .top');if(!t)return;
 const B=[...t.querySelectorAll('button')];B.forEach(b=>{const o=b.getAttribute('onclick')||'';
 if(o=='home()'){b.classList.add('t-menu');T(b,'menu')}
-else if(o=='say()'){b.classList.add('t-say');T(b,'say')}
+else if(o=='say()'){b.remove()}
 else if(o.startsWith('chk('))b.classList.add('t-steps'),T(b,'steps');
 else if(b.classList.contains('tocl'))b.classList.add('t-lists'),T(b,'lists');
 else if(b.classList.contains('pvn')){const pv=[...t.querySelectorAll('.pvn')];if(pv.indexOf(b)==pv.length-1){b.classList.add('t-skip');T(b,'skip')}else T(b,'back')}
@@ -3872,7 +3881,7 @@ const cnt=()=>{try{return (JSON.parse(localStorage.getItem(NK))||[]).length}catc
 const PEN='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1 11-11a2.1 2.1 0 00-3-3L5 16z"/><path d="M14 7l3 3"/></svg>';
 function apply(){const p=document.getElementById('nt');if(!p)return;
 ['notes','guides'].forEach(m=>p.classList.toggle('v-'+m,m==mode));
-const h=p.querySelector('h1');if(h){const t=mode=='notes'?'My notes':'Built-in notes';if(h.textContent!==t)h.textContent=t}
+const h=p.querySelector('h1');if(h&&h.dataset.m!==mode){h.textContent=mode=='notes'?'My notes':'Built-in notes';h.dataset.m=mode}
 if(mode=='notes'&&!p.querySelector('.nback')){const tag=p.querySelector('.tag');if(tag)tag.insertAdjacentHTML('beforebegin','<button class="nback" data-bk="1"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Home</button>')}}
 function pen(){const a=document.getElementById('app');if(!a||!a.querySelector('h1')||!a.querySelector('.sc'))return;
 let b=a.querySelector('.pen');const n=cnt();
@@ -3920,7 +3929,7 @@ $$('.beta-contact').forEach(e=>{if(/Beta 1/.test(e.textContent)&&!e.dataset.b){e
 const g=$('#nt>.jc:not(.nc)');if(g){const rc=jg('lhbRecent',[]).filter(id=>g.querySelector('[data-na=ref][data-id="'+id+'"]')),sig=rc.join();let r=g.querySelector('.rec');
 if(sig&&(!r||r.dataset.s!==sig)){if(r)r.remove();r=document.createElement('div');r.className='rec';r.dataset.s=sig;r.innerHTML='<small>Recent</small>'+rc.map(id=>{const b=g.querySelector('[data-na=ref][data-id="'+id+'"]');const t=(b.closest('div[style*="border-top"]').querySelector('b')||{}).textContent||id;return '<button data-rec="'+id+'">'+t+'</button>'}).join('');const p=g.querySelector(':scope>p');(p||g.firstChild).after(r)}}
 /* 21 listen */
-const d=$('#fbRead');if(d&&!d.querySelector('.lis')){d.insertAdjacentHTML('beforeend','<button class="lis">'+SP+'<span>Listen</span></button>')}
+
 }
 function speak(d,btn){const ss=window.speechSynthesis;if(!ss)return;if(ss.speaking){ss.cancel();btn.querySelector('span').textContent='Listen';return}
 const lg=($('.fbl .on',d)||{dataset:{}}).dataset.fbl||'en',lc={en:'en-IN',te:'te-IN',hi:'hi-IN'}[lg]||'en-IN';
@@ -3938,7 +3947,7 @@ if(t.closest('.favf')){$('#rf').classList.toggle('favon');return}
 if(t.closest('.jmb')){$('#jp').classList.toggle('jm');return}
 const rc=t.closest('[data-rec]');if(rc){const b=$('[data-na=ref][data-id="'+rc.dataset.rec+'"]');b&&b.click();return}
 const rf=t.closest('[data-na=ref]');if(rf&&rf.dataset.id){const r=jg('lhbRecent',[]).filter(x=>x!=rf.dataset.id);r.unshift(rf.dataset.id);js_('lhbRecent',r.slice(0,3));setTimeout(enh,100)}
-const li=t.closest('.lis');if(li){speak($('#fbRead'),li);return}
+
 if(t.closest('#fbRead [data-fb=x]')&&window.speechSynthesis)speechSynthesis.cancel()},true);
 let tm=0;new MutationObserver(()=>{if(tm)return;tm=setTimeout(()=>{tm=0;try{enh()}catch(e){console.error(e)}},150)}).observe(document.body,{childList:true,subtree:true});
 document.addEventListener('input',()=>setTimeout(enh,50));enh();})();
@@ -3977,12 +3986,12 @@ try{
 (()=>{
 const K='lhbAcc';let st={fs:0,hc:0};try{st=Object.assign(st,JSON.parse(localStorage.getItem(K))||{})}catch(e){}
 const H=document.documentElement;
-function ap(){H.dataset.fs=st.fs;H.dataset.hc=st.hc;if(st.hc){H.dataset.theme='light'}else if(H.dataset.theme==='light'&&H.dataset.hcSet){delete H.dataset.theme}if(st.hc)H.dataset.hcSet=1;
+function ap(){delete st.undefined;delete st.NaN;H.dataset.fs=st.fs;H.dataset.hc=st.hc;if(st.hc){H.dataset.theme='light'}else if(H.dataset.theme==='light'&&H.dataset.hcSet){delete H.dataset.theme}if(st.hc)H.dataset.hcSet=1;
 try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}
-document.querySelectorAll('#acc .sg button').forEach(b=>b.classList.toggle('on',+b.dataset.v===st[b.parentNode.dataset.k]))}
+document.querySelectorAll('#acc .sg[data-k] button').forEach(b=>b.classList.toggle('on',+b.dataset.v===st[b.parentNode.dataset.k]))}
 const d=document.createElement('div');d.id='acc';d.innerHTML='<button aria-label="Display">Aa</button><div class="pn"><b>Display</b><small>Text size</small><div class="sg" data-k="fs"><button data-v="0">Standard</button><button data-v="1">Large</button><button data-v="2">Extra large</button></div><small>Contrast</small><div class="sg" data-k="hc"><button data-v="0">Normal</button><button data-v="1">High (sunlight)</button></div></div>';
 document.body.appendChild(d);
-d.addEventListener('click',e=>{const b=e.target.closest('.sg button');if(b){st[b.parentNode.dataset.k]=+b.dataset.v;ap();return}if(e.target.closest('#acc>button'))d.classList.toggle('open')});
+d.addEventListener('click',e=>{const b=e.target.closest('.sg[data-k] button');if(b){st[b.parentNode.dataset.k]=+b.dataset.v;ap();return}if(e.target.closest('#acc>button'))d.classList.toggle('open')});
 document.addEventListener('click',e=>{if(!e.target.closest('#acc'))d.classList.remove('open')},true);
 if(window.TT){Object.assign(window.TT.te,{"Display": "డిస్ప్లే", "Text size": "అక్షరాల పరిమాణం", "Standard": "ప్రామాణికం", "Large": "పెద్దది", "Extra large": "మరీ పెద్దది", "Contrast": "కాంట్రాస్ట్", "Normal": "సాధారణం", "High (sunlight)": "అధికం (ఎండలో)"});Object.assign(window.TT.hi,{"Display": "डिस्प्ले", "Text size": "अक्षर आकार", "Standard": "मानक", "Large": "बड़ा", "Extra large": "बहुत बड़ा", "Contrast": "कंट्रास्ट", "Normal": "सामान्य", "High (sunlight)": "उच्च (धूप में)"})}
 ap();})();
@@ -4004,7 +4013,7 @@ newp:['+ New photo drill','+ కొత్త ఫోటో డ్రిల్','+
 pick:['Choose photo','ఫోటో ఎంచుకోండి','फ़ोटो चुनें'],tapq:['Tap the correct spot on the photo','ఫోటోపై సరైన చోట తాకండి','फ़ोटो पर सही जगह छुएँ'],qph:['Question, e.g. Tap the BP isolating cock','ప్రశ్న, ఉదా: BP ఐసోలేటింగ్ కాక్ తాకండి','प्रश्न, जैसे: BP आइसोलेटिंग कॉक छुएँ'],eph:['Explanation (optional)','వివరణ (ఐచ్ఛికం)','स्पष्टीकरण (वैकल्पिक)'],
 correct:['Correct','సరైనది','सही'],wrong:['Not there. The green circle shows the right spot.','అక్కడ కాదు. ఆకుపచ్చ వృత్తం సరైన చోటు చూపుతుంది.','वहाँ नहीं। हरा घेरा सही जगह दिखाता है।'],next:['Next','తదుపరి','अगला'],score:['Score','స్కోరు','स्कोर'],
 none:['Nothing yet','ఇంకా ఏమీ లేదు','अभी कुछ नहीं'],typeh:['Type to search drills, checklists, JPOs, notes…','డ్రిల్స్, చెక్‌లిస్ట్‌లు, JPOలు, నోట్స్ వెతకండి…','ड्रिल, चेकलिस्ट, JPO, नोट्स खोजें…'],noRes:['No results','ఫలితాలు లేవు','कोई परिणाम नहीं'],building:['Preparing search…','సెర్చ్ సిద్ధం అవుతోంది…','खोज तैयार हो रही है…'],
-mic:['Voice commands','వాయిస్ కమాండ్లు','वॉइस कमांड'],listening:['Listening… say next, back, read, stop','వింటోంది… next, back, read, stop అనండి','सुन रहा है… next, back, read, stop बोलें'],
+mic:['Voice commands','వాయిస్ కమాండ్లు','वॉइस कमांड'],listening:['Listening… say what you want to find','వింటోంది… ఏం వెతకాలో చెప్పండి','सुन रहा है… जो खोजना है बोलें'],micno:['Microphone not allowed. Allow it in the browser settings.','మైక్రోఫోన్‌కు అనుమతి లేదు. బ్రౌజర్ సెట్టింగ్స్‌లో అనుమతించండి.','माइक्रोफ़ोन की अनुमति नहीं है। ब्राउज़र सेटिंग में अनुमति दें।'],micerr:['Could not hear. Try again.','వినబడలేదు. మళ్లీ ప్రయత్నించండి.','सुनाई नहीं दिया। फिर कोशिश करें।'],
 bak:['Backup','బ్యాకప్','बैकअप'],exp:['Export backup','బ్యాకప్ ఎగుమతి','बैकअप निर्यात'],imp:['Import backup','బ్యాకప్ దిగుమతి','बैकअप आयात'],impok:['Backup restored. Reloading…','బ్యాకప్ పునరుద్ధరించబడింది. రీలోడ్ అవుతోంది…','बैकअप बहाल हुआ। रीलोड हो रहा है…'],
 cver:['Content in this app','ఈ యాప్‌లోని సమాచారం','इस ऐप की सामग्री'],old:['is more than 6 months old. Check the current printed JPO or instruction.','6 నెలల కంటే పాతది. ప్రస్తుత ముద్రిత JPO / సూచన చూడండి.','6 महीने से पुरानी है। वर्तमान छपा JPO / निर्देश देखें।'],
 upd:['A new version is ready.','కొత్త వెర్షన్ సిద్ధంగా ఉంది.','नया संस्करण तैयार है।'],rel:['Reload','రీలోడ్','रीलोड'],wn:["What's new",'కొత్తవి ఏమిటి','नया क्या है'],ok:['OK','సరే','ठीक है']};
@@ -4060,25 +4069,24 @@ const gid=$$('#nt [data-na=ref][data-id]').map(b=>b.dataset.id);window.__noPush=
 for(const id of gid){if(alive&&!alive()){window.__noPush=0;$$('#fbRead').forEach(x=>x.remove());tab(prev);return null}try{window.lhbOpenRef(id);await new Promise(r=>setTimeout(r,60));const d=$('#fbRead');if(d){const ttl=((d.querySelector('.fbbar b')||{}).textContent||id);$$('.fbs',d).forEach(s=>{const tx=s.innerText.replace(/\s+/g,' ').trim();I.push({sec:'Notes',t:ttl+' \u00b7 '+tx.slice(0,50),x:tx,a:()=>{tab('nt');window.lhbOpenRef(id);setTimeout(()=>locate($('#fbRead'),tx.slice(0,40)),300)}})});d.remove()}}catch(e){}}
 window.__noPush=0;$$('#fbRead').forEach(x=>x.remove());tab(prev);return I}
 function locate(root,text){if(!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;const key=text.slice(0,24).toLowerCase();while(n=w.nextNode()){if(n.nodeValue.toLowerCase().includes(key)){const el=n.parentElement;el.scrollIntoView({block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),2200);return}}}
-async function search(){const c=ov(tr('sea'));c.innerHTML='<input id="sq2" class="fld" placeholder="'+esc(tr('typeh'))+'" autofocus><div id="sr" class="sub">'+tr('building')+'</div>';const ovr=c.closest('.ov');ovr.style.visibility='visible';
+async function search(){const c=ov(tr('sea'));c.innerHTML='<div class="srow"><input id="sq2" class="fld" placeholder="'+esc(tr('typeh'))+'" autofocus>'+(SR?'<button id="smic" class="smic" aria-label="Voice search"><span class="ic ic-mic"></span></button>':'')+'</div><div id="sr" class="sub">'+tr('building')+'</div>';const ovr=c.closest('.ov');ovr.style.visibility='visible';
 if(!IDX){ovr.dataset.b=1;IDX=await buildIdx(()=>document.body.contains(ovr));if(!IDX)return}
 const inp=$('#sq2',c),out=$('#sr',c);out.textContent='';
 const run=()=>{const q=inp.value.trim().toLowerCase();if(q.length<2){out.innerHTML='';return}const ts=q.split(/\s+/);const R=[];IDX.forEach(e=>{const hay=(e.t+' '+e.x).toLowerCase();if(ts.every(t=>window.__mt?window.__mt(t,hay):hay.includes(t))){const sc=ts.reduce((s,t)=>s+(e.t.toLowerCase().includes(t)?3:0)+1,0);R.push([sc,e])}});R.sort((a,b)=>b[0]-a[0]);
 out.innerHTML=R.length?R.slice(0,40).map(([s,e],i)=>{const hay=e.x||e.t,p=Math.max(0,hay.toLowerCase().indexOf(ts[0])-30);return '<button class="rs" data-i="'+i+'"><small>'+esc(e.sec)+'</small><b>'+esc(e.t.slice(0,80))+'</b><span>'+esc(hay.slice(p,p+110))+'</span></button>'}).join(''):'<p class="sub">'+tr('noRes')+'</p>';
 out.onclick=ev=>{const b=ev.target.closest('.rs');if(!b)return;const e=R.slice(0,40)[+b.dataset.i][1];ovr.remove();e.a()}};
-inp.oninput=run;inp.focus()}
-/* ---- voice commands ---- */
+inp.oninput=run;if(inp.value.trim().length>1)run();inp.focus()}
+/* ---- voice search ---- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,micOn=false;
-function cmd(t){t=t.toLowerCase();const clk=s=>{const b=$(s);if(b&&!b.disabled){b.click();return 1}};
-if(/next|skip|continue|अगला|आगे|తదుపరి/.test(t))return clk('#cl .cfx button:last-child')||clk('#app .nx')||clk('#app .t-skip');
-if(/back|previous|पीछे|वापस|వెనుక/.test(t))return clk('#cl .cfx button:first-child')||clk('#app .t-back')||clk('#app .top .pvn:not(.t-skip)');
-if(/read|listen|repeat|सुन|पढ़|వినండి|చదవ/.test(t))return clk('#fbRead .lis')||clk('#app .t-say');
-if(/stop|quiet|रुको|बंद|ఆపు/.test(t)){window.speechSynthesis&&speechSynthesis.cancel();return 1}
-if(/menu|home|होम|మెనూ/.test(t))return window.home&&(tab('sim'),window.home(),1)}
-function micToggle(){const b=$('#mic');if(!SR)return;if(micOn){micOn=false;rec&&rec.stop();b.classList.remove('on');return}
-rec=new SR();rec.continuous=true;rec.interimResults=false;rec.lang=['en-IN','te-IN','hi-IN'][lg()];
-rec.onresult=e=>{const r=e.results[e.results.length-1][0].transcript;const toast=$('#mtoast');toast.textContent=r;toast.classList.add('on');setTimeout(()=>toast.classList.remove('on'),1800);cmd(r)};
-rec.onend=()=>{if(micOn)try{rec.start()}catch(e){}};try{rec.start();micOn=true;b.classList.add('on');const toast=$('#mtoast');toast.textContent=tr('listening');toast.classList.add('on');setTimeout(()=>toast.classList.remove('on'),2500)}catch(e){}}
+function micStop(){micOn=false;try{rec&&rec.stop()}catch(e){}$$('#mic,#smic').forEach(x=>x.classList.remove('on'))}
+function say2(t){const el=$('#mtoast');if(!el)return;el.textContent=t;el.classList.add('on');setTimeout(()=>el.classList.remove('on'),2400)}
+function voiceSearch(){if(!SR)return;if(micOn){micStop();return}
+let inp=$('#sq2');if(!inp){search();inp=$('#sq2')}if(!inp)return;
+rec=new SR();rec.continuous=false;rec.interimResults=true;rec.maxAlternatives=1;rec.lang=['en-IN','te-IN','hi-IN'][lg()];
+rec.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;inp.value=t.trim();inp.dispatchEvent(new Event('input',{bubbles:true}))};
+rec.onerror=e=>{micStop();say2(e&&e.error==='not-allowed'?tr('micno'):tr('micerr'))};
+rec.onend=()=>micStop();
+try{rec.start();micOn=true;$$('#mic,#smic').forEach(x=>x.classList.add('on'));say2(tr('listening'))}catch(e){micStop()}}
 /* ---- content dates ---- */
 function cver(){const d=new Date('2026-03-18'),days=(Date.now()-d)/864e5,old=days>183;
 [['jp','JPO 18.03.2026','JPO'],['rf','LHB disc brake notes, May 2024','Reference']].forEach(([v,t,n])=>{const p=$('#'+v);if(!p||p.querySelector('.cver'))return;const h=p.querySelector('h1');if(!h)return;const dt=v=='jp'?days:(Date.now()-new Date('2024-05-01'))/864e5,o=dt>183;h.insertAdjacentHTML('afterend','<div class="cver'+(o?' old':'')+'">'+(o?'\u26A0 ':'\u2714 ')+tr('cver')+': '+t+(o?' \u2014 '+tr('old'):'')+'</div>')})}
@@ -4087,13 +4095,13 @@ function backupUI(){const pn=$('#acc .pn');if(!pn||pn.querySelector('.bk2'))retu
 function exportBk(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);o[k]=localStorage.getItem(k)}const b=new Blob([JSON.stringify({app:'lhb',v:2,date:new Date().toISOString(),data:o})],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='lhb-backup-'+today()+'.json';a.click()}
 function importBk(f){const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(j.app!=='lhb')throw 0;Object.entries(j.data).forEach(([k,v])=>localStorage.setItem(k,v));alert(tr('impok'));location.reload()}catch(e){alert('Invalid backup file')}};r.readAsText(f)}
 /* ---- what's new + update banner ---- */
-function whatsNew(){const V='2.7';if(localStorage.getItem('lhbVer')===V)return;const first=!localStorage.getItem('lhbVer');localStorage.setItem('lhbVer',V);if(first&&!Object.keys(jg('lhbProg',{})).length)return;const c=ov(tr('wn'));c.innerHTML='<ul class="wn"><li>Works offline and installs on your home screen</li><li>Daily practice with a streak, and resume for checklists</li><li>Surprise me: a random fault with no title</li><li>Stopwatch and best time on every drill</li><li>Search across drills, checklists, JPOs, notes and the question bank</li><li>Voice commands, large text and high-contrast mode, backup</li><li>New: sound, vibration, moving gauges, delay status, second-language line, theme choice, Report a mistake</li><li>New Notes pages: collapsible sections, progress, Quick view, flowchart walkthrough, pocket card, self-check</li><li>Better for older phones, screen readers and small buttons; more Telugu and Hindi text</li><li>New: Skills map, Toolbox talk, Field log, smarter search, dial gauges, glove and left-hand options</li><li>Cleaner Home with one "Today" card, and a smoother start with no flicker</li></ul><button class="big2" id="wk">'+tr('ok')+'</button>';$('#wk',c).onclick=()=>c.closest('.ov').remove()}
+function whatsNew(){const V='2.10';if(localStorage.getItem('lhbVer')===V)return;const first=!localStorage.getItem('lhbVer');localStorage.setItem('lhbVer',V);if(first&&!Object.keys(jg('lhbProg',{})).length)return;const c=ov(tr('wn'));c.innerHTML='<ul class="wn"><li>Works offline and installs on your home screen</li><li>Daily practice with a streak, and resume for checklists</li><li>Surprise me: a random fault with no title</li><li>Stopwatch and best time on every drill</li><li>Search across drills, checklists, JPOs, notes and the question bank</li><li>Voice commands, large text and high-contrast mode, backup</li><li>New: sound, vibration, moving gauges, delay status, second-language line, theme choice, Report a mistake</li><li>New Notes pages: collapsible sections, progress, Quick view, flowchart walkthrough, pocket card, self-check</li><li>Better for older phones, screen readers and small buttons; more Telugu and Hindi text</li><li>New: Skills map, Toolbox talk, Field log, smarter search, dial gauges, glove and left-hand options</li><li>Cleaner Home with one "Today" card, and a smoother start with no flicker</li><li>Fixed: switching to Telugu or Hindi could freeze the app after opening the Notes tab</li><li>New: Reset app (Aa), voice search, add a photo or PDF to any JPO, simpler Notes (no Mark as read), Listen removed</li><li>Fixed: choosing one setting in Aa no longer changes the highlight of other settings</li></ul><button class="big2" id="wk">'+tr('ok')+'</button>';$('#wk',c).onclick=()=>c.closest('.ov').remove()}
 function updBanner(){if(!('serviceWorker' in navigator))return;navigator.serviceWorker.getRegistration().then(r=>{if(!r)return;const show=()=>{if($('#upd'))return;const d=document.createElement('div');d.id='upd';d.innerHTML=tr('upd')+' <button>'+tr('rel')+'</button>';d.querySelector('button').onclick=()=>{r.waiting&&r.waiting.postMessage('skip');location.reload()};document.body.appendChild(d)};if(r.waiting&&navigator.serviceWorker.controller)show();r.addEventListener('updatefound',()=>{const w=r.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)show()})})}).catch(()=>{})}
 /* ---- wiring ---- */
-document.body.insertAdjacentHTML('beforeend','<button id="sq" aria-label="Search"><span class="ic ic-search"></span></button>'+(SR?'<button id="mic" aria-label="Voice commands"><span class="ic ic-mic"></span></button>':'')+'<div id="mtoast"></div>');
+document.body.insertAdjacentHTML('beforeend','<button id="sq" aria-label="Search"><span class="ic ic-search"></span></button>'+(SR?'<button id="mic" aria-label="Voice search"><span class="ic ic-mic"></span></button>':'')+'<div id="mtoast"></div>');
 document.addEventListener('click',e=>{const t=e.target;
 if(t.closest('#sq')){search();return}
-if(t.closest('#mic')){micToggle();return}
+if(t.closest('#mic')||t.closest('#smic')){voiceSearch();return}
 const a=t.closest('[data-act]');if(a){const v=a.dataset.act;if(v=='sur')surprise();else if(v=='rec')record();else if(v=='sea')search();else if(v=='resume')tab('cl');else if(v=='weak'){bump();const w=$$('#app button.sc').find(b=>/Weak-topic|బలహీన|कमज़ोर/.test(b.textContent));w&&w.click()}return}
 const bk=t.closest('[data-bk]');if(bk&&bk.closest('.bk2')){if(bk.dataset.bk=='e')exportBk();else $('#bkf').click();return}},true);
 document.addEventListener('change',e=>{if(e.target.id=='bkf'&&e.target.files[0])importBk(e.target.files[0])});
@@ -4145,7 +4153,7 @@ let REV=null;function rev(){if(REV)return REV;REV={te:{},hi:{}};if(window.TT)['t
 function second(){const s2=st('lhbL2','none');if(s2==='none'||!window.TT)return;const cl=H.dataset.lg||'en';if(cl===s2)return;
 $$('#ops>p,#ops .o').forEach(el=>{if(el.querySelector('.l2'))return;let node=[...el.childNodes].reverse().find(n=>n.nodeType===3&&n.nodeValue.trim().length>2);const tx=node?node.nodeValue.trim():el.textContent.trim();if(!tx)return;let en=cl==='en'?tx:rev()[cl][tx];if(!en)return;const o=s2==='en'?en:(TT[s2]||{})[en];if(!o||o===tx)return;el.insertAdjacentHTML('beforeend','<small class="l2">'+esc(o)+'</small>');el.classList.add('l2o')})}
 /* ===== report a mistake ===== */
-function report(){const p=window.cur?'Drill: '+cur.t+'\nStep: '+((window.i||0)+1)+'\nQuestion: '+(((cur.st||[])[window.i||0]||{}).q||''):'Checklists / other';const b='Please describe the mistake:\n\n\n---\n'+p+'\nLanguage: '+(H.dataset.lg||'en')+'\nVersion: 2.7';location.href='mailto:andemadhubabu@gmail.com?subject='+encodeURIComponent('LHB simulator: mistake report')+'&body='+encodeURIComponent(b)}
+function report(){const p=window.cur?'Drill: '+cur.t+'\nStep: '+((window.i||0)+1)+'\nQuestion: '+(((cur.st||[])[window.i||0]||{}).q||''):'Checklists / other';const b='Please describe the mistake:\n\n\n---\n'+p+'\nLanguage: '+(H.dataset.lg||'en')+'\nVersion: 2.10';location.href='mailto:andemadhubabu@gmail.com?subject='+encodeURIComponent('LHB simulator: mistake report')+'&body='+encodeURIComponent(b)}
 /* ===== onboarding ===== */
 const OB=[['Practise real faults','Pick a drill and work through it step by step. When asked, tap the right part of the photo.'],['Learn, then test','Use Checklists on the line, Coach to explore, and Daily practice to fix weak spots.'],['Your tools','Search finds anything. Aa changes text size and contrast. My notes keeps your own findings.']];
 const OBT={te:[['నిజమైన లోపాలను సాధన చేయండి','డ్రిల్ ఎంచుకొని దశలవారీగా చేయండి. అడిగినప్పుడు ఫోటోలో సరైన భాగాన్ని తాకండి.'],['నేర్చుకోండి, పరీక్షించుకోండి','లైన్‌లో చెక్‌లిస్ట్‌లు, పరిశీలనకు కోచ్, బలహీన అంశాలకు రోజువారీ సాధన వాడండి.'],['మీ సాధనాలు','సెర్చ్ ఏదైనా కనుగొంటుంది. Aa అక్షర పరిమాణం, కాంట్రాస్ట్ మారుస్తుంది. నా నోట్స్‌లో మీ పరిశీలనలు ఉంచండి.']],hi:[['असली खराबियों का अभ्यास','ड्रिल चुनें और चरण-दर-चरण करें। पूछे जाने पर फ़ोटो में सही भाग छुएँ।'],['सीखें, फिर परखें','लाइन पर चेकलिस्ट, समझने के लिए कोच और कमज़ोर बिंदुओं के लिए दैनिक अभ्यास उपयोग करें।'],['आपके साधन','खोज कुछ भी ढूँढती है। Aa अक्षर आकार और कंट्रास्ट बदलता है। मेरे नोट्स में अपनी बातें रखें।']]};
@@ -4210,9 +4218,9 @@ function nx(w){if(w.dataset.nx)return;w.dataset.nx=1;const d=w.closest('#fbRead'
 const secs=$$(':scope>.fbs',w);const T=tot();T[id]=secs.length;js_('lhbReadTot',T);
 secs.forEach((s,i)=>{s.dataset.sid=s.id||('s'+i);const h=s.querySelector('h2');if(!h)return;h.insertAdjacentHTML('beforeend','<span class="chv">'+IC.chev+'</span>');h.setAttribute('role','button');
 const h2t=h.textContent;if(s.id==='fb-core'||s.id==='fb-flow'||/^\s*Danger/i.test(h2t))s.classList.add('qk');
-s.insertAdjacentHTML('beforeend','<button class="mkr" data-mk="1"><span class="ic ic-check"></span><span class="mt">'+tr('mark')+'</span></button>')});
+0});
 const first=secs[0];secs.forEach((s,i)=>{if(s!==first)s.classList.add('cl')});
-const done=rd()[id]||{};secs.forEach(s=>{if(done[s.dataset.sid]){s.classList.add('dn');const m=s.querySelector('.mt');m&&(m.textContent=tr('isread'))}});
+
 /* cover */
 const hero=$('.fbh',w);if(hero){const words=w.textContent.split(/\s+/).length,min=Math.max(1,Math.round(words/170)),jd=(hero.textContent.match(/dated\s+(\d\d\.\d\d\.\d{4})/)||[])[1];
 hero.insertAdjacentHTML('beforeend','<div class="cvm"><span>'+min+' '+tr('read')+'</span><span>'+secs.length+' '+tr('secs')+'</span>'+(jd?'<span>JPO '+jd+'</span>':'')+'</div><div class="cvb"><button data-pk="1">'+tr('pocket')+'</button></div>')}
@@ -4223,7 +4231,7 @@ const ctl='<div class="nctl"><div class="nrow2"><small>View</small><div class="n
 applyView(d,w);
 $$('.fbs li,.fbs>p',w).forEach(x=>{if(!x.querySelector('.bd.j'))x.classList.add('nj')});secs.forEach(s=>{if(!s.querySelector('.bd.j'))s.classList.add('nj')});
 /* rail */
-if(!d.querySelector('.nrail')){const nav=$('.fbnav',d);nav&&nav.insertAdjacentHTML('afterend','<div class="nrail"><div class="nb"><i></i></div><span></span></div>')}
+if(!d.querySelector('.nrail')){const nav=$('.fbnav',d);nav&&nav.insertAdjacentHTML('afterend','<div class="nrail"><span></span></div>')}
 /* chips */
 $$('.fbnav a',d).forEach(a=>{a.removeAttribute('style')});
 /* traps swipe hint */
@@ -4239,9 +4247,9 @@ function applyView(d,w){const nv=localStorage.getItem('lhbNv')||'full',nj=localS
 $$('.fbnav a',d).forEach(a=>{const s=$('#'+a.getAttribute('href').slice(1),w);a.style.display=(nv==='quick'&&s&&!s.classList.contains('qk'))?'none':''})}
 function upRail(d){const w=$('.fbw',d);if(!w)return;const secs=$$(':scope>.fbs',w).filter(s=>getComputedStyle(s).display!=='none'&&!s.classList.contains('npr'));if(!secs.length)return;const rail=$('.nrail',d);if(!rail)return;const bar=$('.fbbar',d),nav=$('.fbnav',d);rail.style.top=((bar?bar.offsetHeight:0)+(nav?nav.offsetHeight:0))+'px';
 const lim=rail.getBoundingClientRect().bottom+24;let cur=secs[0];secs.forEach(s=>{if(s.getBoundingClientRect().top<=lim)cur=s});const id=d.dataset.nid,done=rd()[id]||{},n=secs.filter(s=>done[s.dataset.sid]).length,i=secs.indexOf(cur)+1;
-rail.querySelector('i').style.width=Math.round(n/secs.length*100)+'%';const h=cur.querySelector('h2');rail.querySelector('span').textContent=tr('sec')+' '+i+' '+tr('of')+' '+secs.length+' \u00b7 '+(h?h.firstChild.textContent.trim().slice(0,40):'');
-$$('.fbnav a',d).forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+cur.id));$$('.fbnav a',d).forEach(a=>{const s=$('#'+a.getAttribute('href').slice(1),w);a.classList.toggle('rd',!!(s&&done[s.dataset.sid]))});
-const last=jg('lhbReadLast',{});if(last.id!==id||last.sec!==cur.dataset.sid){js_('lhbReadLast',{id,sec:cur.dataset.sid,n:i,total:secs.length})}}
+const h=cur.querySelector('h2');rail.querySelector('span').textContent=tr('sec')+' '+i+' '+tr('of')+' '+secs.length+' \u00b7 '+(h?h.firstChild.textContent.trim().slice(0,40):'');
+$$('.fbnav a',d).forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+cur.id));
+}
 /* ---------- flowchart ---------- */
 function ensureN(sv){if(sv._N&&sv._N.length)return sv._N;const N=[];
 $$('rect,polygon',sv).forEach(el=>{const bb=el.getBBox();if(bb.width<60||bb.height<20)return;const tx=$$('text',sv).filter(t=>{const b=t.getBBox(),cx=b.x+b.width/2,cy=b.y+b.height/2;return cx>=bb.x&&cx<=bb.x+bb.width&&cy>=bb.y&&cy<=bb.y+bb.height});if(!tx.length)return;N.push({el,bb,y:bb.y,x:bb.x,text:(a=>a.length>1?a[0]+' \u2014 '+a.slice(1).join(' '):a.join(''))(tx.map(t=>t.textContent.trim()).filter(Boolean))})});
@@ -4282,7 +4290,6 @@ document.addEventListener('pointermove',e=>{if(Math.abs(e.clientX-lpx)>8||Math.a
 document.addEventListener('click',e=>{const t=e.target,d=$('#fbRead');
 if(d&&d.contains(t)){const w=$('.fbw',d);
 const h2=t.closest('.fbs h2');if(h2){const s=h2.parentNode;if(!s.classList.contains('npr')||true)s.classList.toggle('cl');return}
-const mk=t.closest('[data-mk]');if(mk){const s=mk.closest('.fbs'),id=d.dataset.nid,was=s.classList.contains('dn');setRead(id,s.dataset.sid,!was);s.classList.toggle('dn',!was);mk.querySelector('.mt').textContent=was?tr('mark'):tr('isread');if(!was){s.classList.add('cl');const nx_=$$(':scope>.fbs',w).filter(z=>getComputedStyle(z).display!=='none'),i=nx_.indexOf(s),n=nx_[i+1];if(n&&!n.classList.contains('npr')){n.classList.remove('cl');setTimeout(()=>n.scrollIntoView({block:'start',behavior:'smooth'}),60)}}upRail(d);return}
 const a=t.closest('.fbnav a');if(a){const s=$(a.getAttribute('href'),w);s&&s.classList.remove('cl');return}
 const sg=t.closest('.nsg button');if(sg){const g=sg.parentNode.dataset.g,v=sg.dataset.v;if(g==='nl'){const b=$('.fbl [data-fbl="'+v+'"]',d);b&&b.click();return}localStorage.setItem(g==='nv'?'lhbNv':'lhbNj',v);$$('button',sg.parentNode).forEach(b=>b.classList.toggle('on',b===sg));applyView(d,w);upRail(d);return}
 const ea=t.closest('[data-ea]');if(ea){$$(':scope>.fbs',w).forEach(s=>s.classList.toggle('cl',ea.dataset.ea==='0'));return}
@@ -4297,7 +4304,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('#fbRead [data-fb=x]'
 /* ---------- list rings + home continue ---------- */
 function lists(){$$('#nt>.jc:not(.nc)>div[style*="border-top"]').forEach(r=>{const b=r.querySelector('[data-na=ref][data-id]');if(!b)return;const id=b.dataset.id,T=tot()[id],n=Object.keys(rd()[id]||{}).length;if(!T)return;const p=Math.round(n/T*100),old=r.querySelector('.nrg');const html='<i style="--p:'+p+'"></i>'+(p?p+'%':'');if(old){if(old.dataset.h!==html){old.dataset.h=html;old.innerHTML=html}}else{const s=document.createElement('span');s.className='nrg';s.dataset.h=html;s.innerHTML=html;r.appendChild(s)}})}
 function homeCont(){const a=$('#app');if(!a||a.querySelector('.ncn'))return;const t=a.querySelector('.tools'),l=jg('lhbReadLast',{});if(!t||!l.id)return;const done=Object.keys(rd()[l.id]||{}).length;if(done>=(l.total||99))return;t.insertAdjacentHTML('beforebegin','<div class="dly ncn"><div><b>'+tr('cont')+'</b><span>'+esc(TITLE[l.id]||l.id)+' \u00b7 '+tr('sec')+' '+(l.n||1)+'</span></div><button data-nc="1">'+tr('cont').split(' ')[0]+'</button></div>')}
-let tm=0;function enh(){try{$$('#fbRead .fbw').forEach(nx);lists();homeCont()}catch(e){console.error(e)}}
+let tm=0;function enh(){try{$$('#fbRead .fbw').forEach(nx)}catch(e){console.error(e)}}
 new MutationObserver(()=>{if(tm)return;tm=setTimeout(()=>{tm=0;enh()},100)}).observe(document.body,{childList:true,subtree:true});enh();
 })();
 }catch(err){console.error("lhb block "+16+": "+(err&&err.message))}
@@ -4374,7 +4381,7 @@ function talk(){const c=ov(tr('talk'));c.innerHTML='<label class="sub">'+tr('top
 $('#ttg',c).onclick=async()=>{const id=$('#tts',c).value,nm=NOTES.find(n=>n[1]===id)[0];const g=$('#ttg',c);g.textContent=tr('busy');g.disabled=true;const hv=await harvest(id);g.disabled=false;g.textContent=tr('gen');
 const Q=[];(DRL[id]||[]).map(x=>S.find(s=>s.id===x)).filter(Boolean).forEach(s=>(s.st||[]).forEach(t=>{if(t.q&&t.o&&t.o.length>1)Q.push(t)}));const pick=Q.sort(()=>Math.random()-.5).slice(0,3);
 let txt=tr('tt').toUpperCase()+' \u00b7 '+nm+'\n\n'+tr('keyp')+':\n'+hv.pts.slice(0,6).map((p,i)=>(i+1)+'. '+p).join('\n')+'\n\n'+tr('ask')+':\n'+pick.map((q,i)=>'Q'+(i+1)+'. '+trT(q.q)+'\n   '+tr('ans')+': '+trT(q.o[0])).join('\n')+'\n\nSource: LHB simulator app. Check the current printed JPO before acting.';
-const ta=$('#ttx',c);ta.value=txt;ta.hidden=false;$('#ttb',c).hidden=false};
+const ta=$('#ttx',c);ta.value=txt;ta.readOnly=true;ta.hidden=false;$('#ttb',c).hidden=false};
 $('#ttc',c).onclick=async()=>{try{await navigator.clipboard.writeText($('#ttx',c).value);$('#ttc',c).textContent=tr('copied')}catch(e){$('#ttx',c).select();document.execCommand('copy')}};
 $('#ttw',c).onclick=()=>{const t=$('#ttx',c).value;if(navigator.share)navigator.share({text:t}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')}}
 /* ================= field log ================= */
@@ -4389,7 +4396,7 @@ c.innerHTML='<input class="fld" id="fc" placeholder="'+esc(tr('coach'))+'"><sele
 $('#fpb',c).onclick=()=>$('#fp',c).click();$('#fp',c).onchange=async e=>{if(e.target.files[0]){ph=await comp(e.target.files[0]);const i=$('#fpi',c);i.src=ph;i.hidden=false}};
 $('#fs',c).onclick=()=>{const t=$('#ft',c).value,n=NOTES.find(x=>x[1]===t)[0],E=jg('lhbFieldLog',[]);E.unshift({d:new Date().toLocaleString('en-GB',{dateStyle:'short',timeStyle:'short'}),c:$('#fc',c).value.trim(),t,n,f:$('#ff',c).value.trim(),a:$('#fa',c).value.trim(),o:$('#fo',c).value,p:ph});if(js_('lhbFieldLog',E)){c.closest('.ov').remove();flog()}}}
 /* ================= smarter search ================= */
-const SYN={stuck:'binding',sticking:'binding',jam:'binding',jammed:'binding',hot:'binding',chain:'acp',alarm:'acp peasd',emergency:'acp accelerator',smoke:'fsds fdss',fire:'fsds fdss',leak:'leakage hiss',hiss:'leak leakage',bellow:'air spring',bellows:'air spring',airspring:'air spring',coupling:'cbc',coupler:'cbc',couple:'cbc',bypass:'by-passing',reset:'resetting',light:'led indicator',driver:'lp loco pilot',guard:'guard',speed:'kmph restriction',isolate:'isolating isolation',isolation:'isolating',brek:'brake',breck:'brake'};
+const SYN={stuck:'binding',sticking:'binding',jam:'binding',jammed:'binding',hot:'binding',chain:'acp',alarm:'acp peasd',emergency:'acp accelerator',smoke:'fsds fdss',fire:'fsds fdss',leak:'leakage hiss',hiss:'leak leakage',bellow:'air spring',bellows:'air spring',airspring:'air spring',coupling:'cbc',coupler:'cbc',couple:'cbc',bypass:'by-passing',reset:'resetting',light:'led indicator',driver:'lp loco pilot',guard:'guard',speed:'kmph restriction',isolate:'isolating isolation',isolation:'isolating',brek:'brake',breck:'brake','అలారం':'acp alarm','చైన్':'chain acp','బ్రేక్':'brake','బ్రేకులు':'brake','గాలి':'air','లీక్':'leak leakage','పొగ':'smoke fsds fdss','మంట':'fire fsds fdss','కప్లింగ్':'coupling cbc','బైండింగ్':'binding','ఫిబా':'fiba','అలారం':'acp alarm','एलार्म':'acp alarm','अलार्म':'acp alarm','चेन':'chain acp','ब्रेक':'brake','हवा':'air','लीक':'leak leakage','धुआँ':'smoke fsds fdss','धुआं':'smoke fsds fdss','आग':'fire fsds fdss','कप्लिंग':'coupling cbc','बाइंडिंग':'binding','फिबा':'fiba'};
 const tokC=new Map();const toks=h=>{let t=tokC.get(h);if(!t){t=new Set(h.split(/[^a-z0-9]+/).filter(x=>x.length>3));tokC.set(h,t);if(tokC.size>2000)tokC.clear()}return t};
 function ed1(a,b){if(Math.abs(a.length-b.length)>1)return false;let i=0,j=0,e=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue}if(++e>1)return false;if(a.length>b.length)i++;else if(a.length<b.length)j++;else{i++;j++}}return e+(a.length-i)+(b.length-j)<=1}
 window.__mt=(t,hay)=>{if(hay.includes(t))return true;const v=(SYN[t]||'').split(' ').filter(Boolean);for(const x of v)if(hay.includes(x))return true;if(t.length>=5){for(const w of toks(hay))if(ed1(t,w))return true}return false};
@@ -4413,8 +4420,8 @@ let m=0;if(lvl!=='test'&&last.length===2&&last.every(x=>x.s>=85))m=1;else if(lvl
 if(m){const q=$('#app .q');q&&q.insertAdjacentHTML('beforeend','<div class="adp"><p>'+tr('sug'+m)+'</p><button data-lv="1">'+tr('sw')+'</button></div>')}}catch(e){}};
 document.addEventListener('click',e=>{if(e.target.closest('[data-lv]')&&window.lv){window.lv()}},true);
 /* ================= UI inserts ================= */
-function insert(){const a=$('#app'),t=a&&a.querySelector('.tools');if(t&&!t.dataset.x3){t.dataset.x3=1;t.insertAdjacentHTML('beforeend','<button data-a3="skills"><i class="ic ic-radar"></i>'+tr('skills')+'</button><button data-a3="talk"><i class="ic ic-talk"></i>'+tr('talk')+'</button><button data-a3="flog"><i class="ic ic-log"></i>'+tr('flog')+'</button>')}}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a3]');if(!b)return;const v=b.dataset.a3;if(v==='skills')skills();else if(v==='talk')talk();else if(v==='flog')flog();},true);
+function insert(){const a=$('#app'),t=a&&a.querySelector('.tools');if(t&&!t.dataset.x3){t.dataset.x3=1;t.insertAdjacentHTML('beforeend','<button data-a3="skills"><i class="ic ic-radar"></i>'+tr('skills')+'</button><button data-a3="talk"><i class="ic ic-talk"></i>'+tr('talk')+'</button>')}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a3]');if(!b)return;const v=b.dataset.a3;if(v==='skills')skills();else if(v==='talk')talk();;},true);
 let tm=0;function enh(){try{insert();panel3();prefs3();dials();hashGo()}catch(e){console.error(e)}}
 new MutationObserver(()=>{if(tm)return;tm=setTimeout(()=>{tm=0;enh()},150)}).observe(document.body,{childList:true,subtree:true});enh();setInterval(()=>{try{dials()}catch(e){}},500);
 })();
@@ -4481,5 +4488,38 @@ if(!a){a=document.createElement('a');a.className='tutb gd';a.target='_blank';a.r
 var t=T('User guide','\u0C35\u0C3F\u0C28\u0C3F\u0C2F\u0C4B\u0C17 \u0C2E\u0C3E\u0C30\u0C4D\u0C17\u0C26\u0C30\u0C4D\u0C36\u0C3F','\u0909\u092A\u092F\u094B\u0917 \u092E\u093E\u0930\u094D\u0917\u0926\u0930\u094D\u0936\u093F\u0915\u093E');
 if(a.textContent!==t)a.textContent=t;var h='guide.html#'+l;if(a.getAttribute('href')!==h)a.setAttribute('href',h)}
 new MutationObserver(function(){setTimeout(add,100)}).observe(document.body,{childList:true,subtree:true});add()})()}catch(e){console.error(e)}
+;
+try{
+(()=>{
+const $=(q,r=document)=>r.querySelector(q);
+const T3=(a,b,c)=>window.T3?window.T3(a,b,c):a;
+const NOTE_KEYS=['lhbNotesV1','lhbNotePins','lhbNotePhotos','lhbNoteLinks'];
+const FILE_KEYS=['lhbJpoV1','lhbJpoPdfMeta'];
+function btn(){const pn=$('#acc .pn');if(!pn||pn.querySelector('.rstb'))return;const ab=pn.querySelector('.ab'),h='<button class="rstb" data-rst="1">'+T3('Reset app','\u0C2F\u0C3E\u0C2A\u0C4D \u0C30\u0C40\u0C38\u0C46\u0C1F\u0C4D','\u0910\u092A \u0930\u0940\u0938\u0947\u091F')+'</button>';if(ab)ab.insertAdjacentHTML('beforebegin',h);else pn.insertAdjacentHTML('beforeend',h)}
+function close(){const d=$('#rst');d&&d.remove()}
+function open(){close();const d=document.createElement('div');d.id='rst';d.setAttribute('role','alertdialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Reset app');
+d.innerHTML='<div class="rbx"><h2>'+T3('Reset the app?','\u0C2F\u0C3E\u0C2A\u0C4D\u200C\u0C28\u0C41 \u0C30\u0C40\u0C38\u0C46\u0C1F\u0C4D \u0C1A\u0C47\u0C2F\u0C3E\u0C32\u0C3E?','\u0910\u092A \u0930\u0940\u0938\u0947\u091F \u0915\u0930\u0947\u0902?')+'</h2><p>'+T3('This erases your drill scores, streak, weak spots, checklist progress, settings and language, and starts the app like new.','\u0C07\u0C26\u0C3F \u0C2E\u0C40 \u0C21\u0C4D\u0C30\u0C3F\u0C32\u0C4D \u0C38\u0C4D\u0C15\u0C4B\u0C30\u0C4D\u0C32\u0C41, \u0C38\u0C4D\u0C1F\u0C4D\u0C30\u0C40\u0C15\u0C4D, \u0C2C\u0C32\u0C39\u0C40\u0C28 \u0C05\u0C02\u0C36\u0C3E\u0C32\u0C41, \u0C1A\u0C46\u0C15\u0C4D\u200C\u0C32\u0C3F\u0C38\u0C4D\u0C1F\u0C4D \u0C2A\u0C41\u0C30\u0C4B\u0C17\u0C24\u0C3F, \u0C38\u0C46\u0C1F\u0C4D\u0C1F\u0C3F\u0C02\u0C17\u0C4D\u0C38\u0C4D, \u0C2D\u0C3E\u0C37\u0C28\u0C41 \u0C24\u0C4A\u0C32\u0C17\u0C3F\u0C02\u0C1A\u0C3F \u0C2F\u0C3E\u0C2A\u0C4D\u200C\u0C28\u0C41 \u0C15\u0C4A\u0C24\u0C4D\u0C24\u0C17\u0C3E \u0C2E\u0C4A\u0C26\u0C32\u0C41\u0C2A\u0C46\u0C21\u0C41\u0C24\u0C41\u0C02\u0C26\u0C3F.','\u092F\u0939 \u0906\u092A\u0915\u0947 \u0921\u094D\u0930\u093F\u0932 \u0938\u094D\u0915\u094B\u0930, \u0938\u094D\u091F\u094D\u0930\u0940\u0915, \u0915\u092E\u091C\u093C\u094B\u0930 \u092C\u093F\u0902\u0926\u0941, \u091A\u0947\u0915\u0932\u093F\u0938\u094D\u091F \u092A\u094D\u0930\u0917\u0924\u093F, \u0938\u0947\u091F\u093F\u0902\u0917 \u0914\u0930 \u092D\u093E\u0937\u093E \u092E\u093F\u091F\u093E\u0915\u0930 \u0910\u092A \u0915\u094B \u0928\u092F\u093E \u0936\u0941\u0930\u0942 \u0915\u0930\u0924\u093E \u0939\u0948\u0964')+'</p>'+
+'<label class="rck"><input type="checkbox" id="rstn"> <span>'+T3('Also delete my notes, note photos and the JPO photos/PDFs I added','\u0C28\u0C3E \u0C28\u0C4B\u0C1F\u0C4D\u0C38\u0C4D, \u0C28\u0C4B\u0C1F\u0C4D \u0C2B\u0C4B\u0C1F\u0C4B\u0C32\u0C41, \u0C28\u0C47\u0C28\u0C41 \u0C1C\u0C4B\u0C21\u0C3F\u0C02\u0C1A\u0C3F\u0C28 JPO \u0C2B\u0C4B\u0C1F\u0C4B\u0C32\u0C41/PDF\u0C32\u0C28\u0C41 \u0C15\u0C42\u0C21\u0C3E \u0C24\u0C4A\u0C32\u0C17\u0C3F\u0C02\u0C1A\u0C41','\u092E\u0947\u0930\u0947 \u0928\u094B\u091F\u094D\u0938, \u0928\u094B\u091F \u092B\u093C\u094B\u091F\u094B \u0914\u0930 \u092E\u0947\u0930\u0947 \u091C\u094B\u0921\u093C\u0947 JPO \u092B\u093C\u094B\u091F\u094B/PDF \u092D\u0940 \u0939\u091F\u093E\u090F\u0901')+'</span></label>'+
+'<button class="rlk" id="rstb">'+T3('Export a backup first','\u0C2E\u0C41\u0C02\u0C26\u0C41\u0C17\u0C3E \u0C2C\u0C4D\u0C2F\u0C3E\u0C15\u0C2A\u0C4D \u0C0E\u0C17\u0C41\u0C2E\u0C24\u0C3F \u0C1A\u0C47\u0C2F\u0C02\u0C21\u0C3F','\u092A\u0939\u0932\u0947 \u092C\u0948\u0915\u0905\u092A \u0928\u093F\u0930\u094D\u092F\u093E\u0924 \u0915\u0930\u0947\u0902')+'</button>'+
+'<div class="rrow"><button id="rstc">'+T3('Cancel','\u0C30\u0C26\u0C4D\u0C26\u0C41','\u0930\u0926\u094D\u0926 \u0915\u0930\u0947\u0902')+'</button><button id="rstg" class="rdn">'+T3('Erase and restart','\u0C24\u0C4A\u0C32\u0C17\u0C3F\u0C02\u0C1A\u0C3F \u0C2E\u0C33\u0C4D\u0C32\u0C3F \u0C2E\u0C4A\u0C26\u0C32\u0C41\u0C2A\u0C46\u0C1F\u0C4D\u0C1F\u0C41','\u092E\u093F\u091F\u093E\u090F\u0901 \u0914\u0930 \u092B\u093F\u0930 \u0936\u0941\u0930\u0942 \u0915\u0930\u0947\u0902')+'</button></div></div>';
+document.body.appendChild(d);const c=$('#rstc',d);c&&c.focus()}
+async function erase(all){const keys=[];for(let i=0;i<localStorage.length;i++)keys.push(localStorage.key(i));
+keys.forEach(k=>{if(!k||!/^lhb/.test(k))return;if(!all&&(NOTE_KEYS.indexOf(k)>=0||FILE_KEYS.indexOf(k)>=0))return;try{localStorage.removeItem(k)}catch(e){}});
+if(all){try{await new Promise(r=>{const q=indexedDB.deleteDatabase('lhbJpoPdfDB');q.onsuccess=q.onerror=q.onblocked=()=>r()})}catch(e){}}
+try{sessionStorage.clear()}catch(e){}location.reload()}
+document.addEventListener('click',e=>{const t=e.target;
+if(t.closest('[data-rst]')){open();return}
+if(t.closest('#rstc')){close();return}
+if(t.closest('#rstb')){const b=$('[data-bk="e"]');b&&b.click();return}
+if(t.closest('#rstg')){const all=!!($('#rstn')||{}).checked;const g=$('#rstg');g&&(g.disabled=true);erase(all);return}},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#rst')){e.preventDefault();close()}});
+try{if(window.TT){const A='\u{1F4C4} ';
+Object.assign(TT.te,{[A+'Add JPO photo or PDF']:A+'JPO \u0C2B\u0C4B\u0C1F\u0C4B \u0C32\u0C47\u0C26\u0C3E PDF \u0C1C\u0C4B\u0C21\u0C3F\u0C02\u0C1A\u0C02\u0C21\u0C3F',[A+'Add another photo or PDF']:A+'\u0C2E\u0C30\u0C4A \u0C2B\u0C4B\u0C1F\u0C4B \u0C32\u0C47\u0C26\u0C3E PDF \u0C1C\u0C4B\u0C21\u0C3F\u0C02\u0C1A\u0C02\u0C21\u0C3F'});
+Object.assign(TT.hi,{[A+'Add JPO photo or PDF']:A+'JPO \u092B\u093C\u094B\u091F\u094B \u092F\u093E PDF \u091C\u094B\u0921\u093C\u0947\u0902',[A+'Add another photo or PDF']:A+'\u090F\u0915 \u0914\u0930 \u092B\u093C\u094B\u091F\u094B \u092F\u093E PDF \u091C\u094B\u0921\u093C\u0947\u0902'})}}catch(e){}
+let tm=0;new MutationObserver(()=>{if(tm)return;tm=setTimeout(()=>{tm=0;try{btn()}catch(e){}},150)}).observe(document.body,{childList:true,subtree:true});btn();
+})();
+
+try{if(window.TT){TT.te["One entry for each trouble, with the date of the order where the simulator material gives one. Orders differ between zonal railways, so always check the current printed JPO before acting. You can add a photo or a PDF of your zone's JPO to any fault to keep it in the app and read it there. Added files can be viewed but not changed or removed."]="ప్రతి సమస్యకు ఒక ఎంట్రీ ఉంటుంది; సిమ్యులేటర్ సమాచారంలో ఉంటే ఆర్డర్ తేదీ ఇవ్వబడింది. జోనల్ రైల్వేల మధ్య ఆర్డర్లు వేరుగా ఉంటాయి, కాబట్టి చర్య తీసుకునే ముందు ఎప్పుడూ ప్రస్తుత ముద్రిత JPO చూడండి. మీ జోన్ JPO ఫోటో లేదా PDF ను ఏ లోపానికైనా జోడించి యాప్‌లో ఉంచి చదవవచ్చు. జోడించిన ఫైళ్లను చూడవచ్చు, కానీ మార్చలేరు లేదా తొలగించలేరు.";TT.hi["One entry for each trouble, with the date of the order where the simulator material gives one. Orders differ between zonal railways, so always check the current printed JPO before acting. You can add a photo or a PDF of your zone's JPO to any fault to keep it in the app and read it there. Added files can be viewed but not changed or removed."]="हर समस्या के लिए एक प्रविष्टि है; सिमुलेटर सामग्री में जहाँ आदेश की तारीख है वह दी गई है। जोनल रेलवे में आदेश अलग हो सकते हैं, इसलिए कार्रवाई से पहले हमेशा वर्तमान छपा JPO देखें। आप अपने जोन के JPO की फ़ोटो या PDF किसी भी खराबी में जोड़कर ऐप में रख और पढ़ सकते हैं। जोड़ी गई फ़ाइलें देखी जा सकती हैं, बदली या हटाई नहीं जा सकतीं।"}}catch(e){}
+}catch(err){console.error("lhb reset: "+(err&&err.message))}
 </script>
 </body></html>

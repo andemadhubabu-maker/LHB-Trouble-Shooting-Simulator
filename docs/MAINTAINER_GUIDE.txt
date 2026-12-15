@@ -1,0 +1,58 @@
+LHB SIMULATOR: MAINTAINER GUIDE (one page)
+
+1. WHAT IS WHAT
+   index.html        The whole app (drills, checklists, JPO list, notes, translations, styles).
+   sw.js             Makes it work offline. Contains the version name (const V).
+   manifest.json     Name, colours and icons used when installed on a phone.
+   pdf.*.js          PDF reader, loaded only when a PDF is opened.
+   LHB_Simulator_Beta_2.html (separate file) is a single-file copy that works without hosting,
+   but cannot install or work offline.
+
+2. WHEN CONTENT CHANGES (new JPO, corrected figure, new fault)
+   a. Make the change in index.html. Easiest is to ask Claude: describe what changed and attach the new JPO.
+      Do not edit by hand unless it is one word or number: the file is large and one wrong quote breaks the app.
+   b. Update the content dates. In index.html search for "2026-03-18" (JPO date) and "2024-05-01" (Reference date).
+      The app warns crews when content is older than 6 months.
+   c. Telugu and Hindi text: any new English sentence needs a Telugu and Hindi version in the translation lists,
+      and a supervisor should check it before release.
+   d. Raise the version: in sw.js change const V = 'lhb-v2.10'; to the next number.
+      In index.html search for const V='2.10' (the "What's new" note) and raise it too, and edit the list of changes.
+   e. Upload all files to the host, replacing the old ones.
+
+3. BEFORE EVERY RELEASE: 10-MINUTE PHONE TEST (Android and iPhone if both are used)
+   [ ] Opens online. Add to Home Screen works. Opens from the icon.
+   [ ] Airplane mode: opens, a drill runs, Checklists work, a note opens.
+   [ ] Online again: "A new version is ready. Reload" appears after an update. Tap Reload.
+   [ ] Drill: answer right and wrong; sound, vibration, stopwatch, delay status work.
+   [ ] Checklists: tick steps, close the app, reopen: progress is still there. "Resume" card on Home.
+   [ ] Notes: open a note, Back returns to the Notes list. Quick view, Pocket card, Practise this. There is no "Mark as read" button.
+   [ ] My notes: save a note with a photo; close and reopen the app; it is still there.
+   [ ] Search: type "FIBA reset"; results open the right place.
+   [ ] Telugu and Hindi: Home, a drill, Checklists, a note. No cut-off text, no English left in buttons.
+   [ ] Aa panel: Large text, High contrast (sunlight), Dark theme, Backup export and import.
+   [ ] Aa panel: choose Sound Off, Gauges Dials, Text size Large and Theme Dark one after another. Each choice stays highlighted and no other setting's highlight changes. Close and reopen the app: the same choices are shown.
+   [ ] Voice search (needs internet and microphone permission): tap the microphone, say "FIBA reset": the Search box fills and shows results.
+   [ ] JPOs tab: Add JPO photo or PDF works, the file opens with View, and there is no Edit, Delete or Remove button anywhere.
+   [ ] Aa > Reset app: the confirmation box appears; Cancel changes nothing; Erase and restart returns to the welcome screens.
+
+3a. START-UP CHECK
+   [ ] Open the app from the home-screen icon: you should see only the red LHB start screen, then the Home. No flash of an older or differently coloured screen.
+   [ ] After you upload a new version: open the app online once. It should switch to the new version by itself within a few seconds.
+
+3b. EXTRA TESTS FOR THE NEWER FEATURES
+   [ ] Home > Skills map, Toolbox talk (make one and share it).
+   [ ] Search for a misspelt word (for example 'bindng') and for 'smoke'.
+   [ ] Aa > Gauges: Dials. Aa > Buttons: Large. Aa > Hand: Left.
+   [ ] Long-press the installed icon: shortcuts for Daily practice, Search, Checklists, Notes (Android).
+
+4. KNOWN LIMITS
+   - Progress, notes and photos stay on each phone. Use Aa > Backup > Export to save a copy.
+   - Browser storage is about 5 MB: many photos in notes can fill it. The app warns when full.
+   - Reference tabs (Parts, Equipment, Working, Memory tricks) and the longer note explanations are English only.
+   - Voice search depends on the phone's speech recognition: it needs internet and microphone permission, and works less reliably on iPhone.
+   - Older Android phones may show small layout differences (fallbacks are in place).
+   - There is no supervisor dashboard and no sharing by link or QR code.
+
+5. IF SOMETHING BREAKS AFTER AN EDIT
+   Keep the previous index.html. Put it back, restore the old version number in sw.js plus one, and upload again.
+   Phones update the next time they open the app online.
