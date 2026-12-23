@@ -1,5 +1,5 @@
 /* LHB Simulator service worker. Change V on every release so phones pick up the update. */
-const V = 'lhb-v2.10';
+const V = 'lhb-v2.12';
 const CORE = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'pdf.min.js', 'pdf.worker.min.js', 'guide.html'];
 self.addEventListener('install', e => {
   self.skipWaiting();

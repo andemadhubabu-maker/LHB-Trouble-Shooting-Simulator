@@ -21,7 +21,7 @@ Open the web address given to you on your phone, then add it to the home screen.
 
 ## Updating
 1. Replace `index.html` (and any other changed file) with the new version.
-2. Open `sw.js` and change the version name, for example `lhb-v2.10` to `lhb-v2.11`. This is what makes phones fetch the update.
+2. Open `sw.js` and change the version name, for example `lhb-v2.12` to `lhb-v2.13`. This is what makes phones fetch the update.
 3. Commit. The site updates in 1 to 2 minutes. Phones switch to the new version the next time they open the app with internet.
 
 See `docs/MAINTAINER_GUIDE.txt` for the release test list.

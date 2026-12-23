@@ -78,6 +78,7 @@ html[data-hc="1"] .tchips button{border:2px solid #000!important;box-shadow:none
 #rst .rck{display:flex;gap:10px;align-items:flex-start;margin:6px 0 10px;font-size:14px;line-height:1.4}#rst .rck input{width:22px;height:22px;flex:none;margin-top:1px}
 #rst .rlk{border:0;background:none;color:var(--acc);font:700 13px Inter,system-ui,sans-serif;text-decoration:underline;min-height:40px;padding:0;margin-bottom:6px}
 #rst .rrow{display:flex;gap:10px}#rst .rrow button{flex:1;min-height:50px;border:0;border-radius:14px;font:700 15px Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink)}#rst .rrow .rdn{background:#d3122f;color:#fff}
+[hidden]{display:none!important}
 </style>
 <script>
 (function(){try{var H=document.documentElement,g=function(k){try{return localStorage.getItem(k)}catch(e){return null}};
@@ -429,7 +430,7 @@ html[data-hc="1"] #fbRead .nctl,html[data-hc="1"] #fbRead .fbs{border-color:#000
 
 #pkc{width:100%;height:auto;border-radius:14px;box-shadow:var(--sh)}
 /* fallbacks for browsers without :has() */
-#app.hh{display:flex;flex-direction:column}
+#app.hh:not([hidden]){display:flex;flex-direction:column}
 #app.hh .hud{order:5;margin-top:12px}#app.hh .q{order:4}#app.hh .top{order:1}#app.hh .prog{order:2}#app.hh .scene{order:3}
 #ops .o.l2o{display:grid!important;grid-template-columns:40px 1fr;align-items:start}
 #fbRead.jo .nj:not(.swh):not(.npr){display:none}
@@ -1432,8 +1433,8 @@ const LS={g(k){try{const v=localStorage.getItem(k);return v?JSON.parse(v):null}c
  s(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){mem[k]=v;LS.fail=1;return false}}};
 const MAIL='andemadhubabu@gmail.com';
 const memPdf={};let dbp=null;
-const idb=()=>dbp||(dbp=new Promise((res,rej)=>{try{const r=indexedDB.open('lhbJpoPdfDB',1);r.onupgradeneeded=()=>r.result.createObjectStore('pdf',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
-const idbRun=(mode,fn)=>idb().then(db=>new Promise((res,rej)=>{const t=db.transaction('pdf',mode),q=fn(t.objectStore('pdf'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)}));
+const idb=()=>dbp||(dbp=new Promise((res,rej)=>{try{const r=indexedDB.open('lhbJpoPdfDB',1);r.onupgradeneeded=()=>r.result.createObjectStore('pdf',{keyPath:'id'});r.onsuccess=()=>{const d=r.result;d.onversionchange=()=>{try{d.close()}catch(e){}dbp=null};d.onclose=()=>{dbp=null};res(d)};r.onerror=()=>{dbp=null;rej(r.error)}}catch(e){dbp=null;rej(e)}}));
+const idbRun=(mode,fn)=>{const once=()=>idb().then(db=>new Promise((res,rej)=>{const t=db.transaction('pdf',mode),q=fn(t.objectStore('pdf'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)}));return once().catch(()=>{dbp=null;return once()})};
 const pdfPut=async(id,blob)=>{try{await idbRun('readwrite',s=>s.put({id,blob}))}catch(e){memPdf[id]=blob;PDFMEM=1}};
 const pdfGet=async id=>{if(memPdf[id])return memPdf[id];try{const r=await idbRun('readonly',s=>s.get(id));return r&&r.blob}catch(e){return null}};
 const pdfDel=async id=>{delete memPdf[id];try{await idbRun('readwrite',s=>s.delete(id))}catch(e){}};
@@ -1511,7 +1512,7 @@ async function addFiles(files){
  savePM();jList();if(n)toast(n+(n>1?' files':' file')+' added'+(PDFMEM?' (this session only: browser storage is blocked)':''))}
 async function viewPdf(id,pid){
  const m=(PM[id]||[]).find(f=>f.id==pid);if(!m)return;
- const blob=await pdfGet(pid);if(!blob){toast('This PDF is no longer stored on the device. Attach it again.');return}
+ let blob=null;try{blob=await pdfGet(pid)}catch(e){}if(!blob){try{await seedPdfs();blob=await pdfGet(pid)}catch(e){}}if(!blob){toast('This file is no longer stored on this phone (the browser may have cleared it). Please add it again.');return}
  if(m.img||(blob.type&&blob.type.indexOf('image/')==0)){openImg(m,blob);return}
  openViewer(m,blob)}
 function shrinkImg(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,1800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error('img')),'image/jpeg',.82)};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('img'))};im.src=u})}
@@ -1716,13 +1717,18 @@ function rfInit(){
 rfInit();
 
 async function seedPdfs(){
- if(LS.g('lhbJpoSeedV1'))return;
+ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
  const el=document.getElementById('lhbJpoPdfs');if(!el)return;
  let data;try{data=JSON.parse(el.textContent)}catch(e){return}
  const toBlob=b=>{const t=atob(b),u=new Uint8Array(t.length);for(let i=0;i<t.length;i++)u[i]=t.charCodeAt(i);return new Blob([u],{type:'application/pdf'})};
- for(const f of data){const blob=toBlob(f.b64);
-  for(const eid of f.entries){if((PM[eid]||[]).some(x=>x.name==f.name))continue;const pid=uid();await pdfPut(pid,blob);(PM[eid]=PM[eid]||[]).push({id:pid,name:f.name,size:blob.size,t:Date.now()})}}
- savePM();LS.s('lhbJpoSeedV1',1);if($('#jlist'))jList()}
+ let changed=false;
+ for(const f of data){let blob=null;const mk=()=>blob||(blob=toBlob(f.b64));
+  for(const eid of f.entries){
+   const have=(PM[eid]||[]).find(x=>x.name==f.name);
+   if(have){let ok=null;try{ok=await pdfGet(have.id)}catch(e){}if(!ok){try{await pdfPut(have.id,mk());changed=true}catch(e){}}}
+   else{try{const pid=uid();await pdfPut(pid,mk());(PM[eid]=PM[eid]||[]).push({id:pid,name:f.name,size:mk().size,t:Date.now()});changed=true}catch(e){}}}}
+ if(changed){savePM();if($('#jlist'))jList()}
+ LS.s('lhbJpoSeedV1',1)}
 if(document.readyState=='complete')seedPdfs();else window.addEventListener('load',seedPdfs);
 const MAP={acp:'acp',acpq:'acp',mix2:'acp',fdsacp:'fsds',fsds:'fsds',fdss:'fdss',fiba1:'fiba',fiba2:'fiba',frs:'fiba',bind:'bind',dummy:'bind',byp:'byp',cbc:'cbc',accel:'accel'};
 function drillBtn(){const a=$('#app'),t=a&&a.querySelector('.top');
@@ -3441,7 +3447,7 @@ window.lhbOpenQuiz=open;
 #lb{position:static!important;box-shadow:none!important;margin:6px auto 0!important;transform:none!important}
 #lb button{min-height:36px!important;padding:4px 14px!important;font-size:13px!important}
 body{padding-bottom:84px}
-#app:has(.hud){display:flex;flex-direction:column}
+#app:has(.hud):not([hidden]){display:flex;flex-direction:column}
 #app:has(.hud) .hud{order:5;margin-top:12px}#app:has(.hud) .q{order:4}
 #app:has(.hud) .top{order:1}#app:has(.hud) .prog{order:2}#app:has(.hud) .scene{order:3}
 .hud .ix{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;align-items:flex-end}
@@ -4095,7 +4101,7 @@ function backupUI(){const pn=$('#acc .pn');if(!pn||pn.querySelector('.bk2'))retu
 function exportBk(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);o[k]=localStorage.getItem(k)}const b=new Blob([JSON.stringify({app:'lhb',v:2,date:new Date().toISOString(),data:o})],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='lhb-backup-'+today()+'.json';a.click()}
 function importBk(f){const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(j.app!=='lhb')throw 0;Object.entries(j.data).forEach(([k,v])=>localStorage.setItem(k,v));alert(tr('impok'));location.reload()}catch(e){alert('Invalid backup file')}};r.readAsText(f)}
 /* ---- what's new + update banner ---- */
-function whatsNew(){const V='2.10';if(localStorage.getItem('lhbVer')===V)return;const first=!localStorage.getItem('lhbVer');localStorage.setItem('lhbVer',V);if(first&&!Object.keys(jg('lhbProg',{})).length)return;const c=ov(tr('wn'));c.innerHTML='<ul class="wn"><li>Works offline and installs on your home screen</li><li>Daily practice with a streak, and resume for checklists</li><li>Surprise me: a random fault with no title</li><li>Stopwatch and best time on every drill</li><li>Search across drills, checklists, JPOs, notes and the question bank</li><li>Voice commands, large text and high-contrast mode, backup</li><li>New: sound, vibration, moving gauges, delay status, second-language line, theme choice, Report a mistake</li><li>New Notes pages: collapsible sections, progress, Quick view, flowchart walkthrough, pocket card, self-check</li><li>Better for older phones, screen readers and small buttons; more Telugu and Hindi text</li><li>New: Skills map, Toolbox talk, Field log, smarter search, dial gauges, glove and left-hand options</li><li>Cleaner Home with one "Today" card, and a smoother start with no flicker</li><li>Fixed: switching to Telugu or Hindi could freeze the app after opening the Notes tab</li><li>New: Reset app (Aa), voice search, add a photo or PDF to any JPO, simpler Notes (no Mark as read), Listen removed</li><li>Fixed: choosing one setting in Aa no longer changes the highlight of other settings</li></ul><button class="big2" id="wk">'+tr('ok')+'</button>';$('#wk',c).onclick=()=>c.closest('.ov').remove()}
+function whatsNew(){const V='2.12';if(localStorage.getItem('lhbVer')===V)return;const first=!localStorage.getItem('lhbVer');localStorage.setItem('lhbVer',V);if(first&&!Object.keys(jg('lhbProg',{})).length)return;const c=ov(tr('wn'));c.innerHTML='<ul class="wn"><li>Works offline and installs on your home screen</li><li>Daily practice with a streak, and resume for checklists</li><li>Surprise me: a random fault with no title</li><li>Stopwatch and best time on every drill</li><li>Search across drills, checklists, JPOs, notes and the question bank</li><li>Voice commands, large text and high-contrast mode, backup</li><li>New: sound, vibration, moving gauges, delay status, second-language line, theme choice, Report a mistake</li><li>New Notes pages: collapsible sections, progress, Quick view, flowchart walkthrough, pocket card, self-check</li><li>Better for older phones, screen readers and small buttons; more Telugu and Hindi text</li><li>New: Skills map, Toolbox talk, Field log, smarter search, dial gauges, glove and left-hand options</li><li>Cleaner Home with one "Today" card, and a smoother start with no flicker</li><li>Fixed: switching to Telugu or Hindi could freeze the app after opening the Notes tab</li><li>New: Reset app (Aa), voice search, add a photo or PDF to any JPO, simpler Notes (no Mark as read), Listen removed</li><li>Fixed: choosing one setting in Aa no longer changes the highlight of other settings</li><li>Fixed: built-in JPO PDFs now restore themselves if the browser clears stored files</li><li>Fixed: opening a tab while a fault is open no longer leaves the Simulate page on screen</li></ul><button class="big2" id="wk">'+tr('ok')+'</button>';$('#wk',c).onclick=()=>c.closest('.ov').remove()}
 function updBanner(){if(!('serviceWorker' in navigator))return;navigator.serviceWorker.getRegistration().then(r=>{if(!r)return;const show=()=>{if($('#upd'))return;const d=document.createElement('div');d.id='upd';d.innerHTML=tr('upd')+' <button>'+tr('rel')+'</button>';d.querySelector('button').onclick=()=>{r.waiting&&r.waiting.postMessage('skip');location.reload()};document.body.appendChild(d)};if(r.waiting&&navigator.serviceWorker.controller)show();r.addEventListener('updatefound',()=>{const w=r.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)show()})})}).catch(()=>{})}
 /* ---- wiring ---- */
 document.body.insertAdjacentHTML('beforeend','<button id="sq" aria-label="Search"><span class="ic ic-search"></span></button>'+(SR?'<button id="mic" aria-label="Voice search"><span class="ic ic-mic"></span></button>':'')+'<div id="mtoast"></div>');
@@ -4153,7 +4159,7 @@ let REV=null;function rev(){if(REV)return REV;REV={te:{},hi:{}};if(window.TT)['t
 function second(){const s2=st('lhbL2','none');if(s2==='none'||!window.TT)return;const cl=H.dataset.lg||'en';if(cl===s2)return;
 $$('#ops>p,#ops .o').forEach(el=>{if(el.querySelector('.l2'))return;let node=[...el.childNodes].reverse().find(n=>n.nodeType===3&&n.nodeValue.trim().length>2);const tx=node?node.nodeValue.trim():el.textContent.trim();if(!tx)return;let en=cl==='en'?tx:rev()[cl][tx];if(!en)return;const o=s2==='en'?en:(TT[s2]||{})[en];if(!o||o===tx)return;el.insertAdjacentHTML('beforeend','<small class="l2">'+esc(o)+'</small>');el.classList.add('l2o')})}
 /* ===== report a mistake ===== */
-function report(){const p=window.cur?'Drill: '+cur.t+'\nStep: '+((window.i||0)+1)+'\nQuestion: '+(((cur.st||[])[window.i||0]||{}).q||''):'Checklists / other';const b='Please describe the mistake:\n\n\n---\n'+p+'\nLanguage: '+(H.dataset.lg||'en')+'\nVersion: 2.10';location.href='mailto:andemadhubabu@gmail.com?subject='+encodeURIComponent('LHB simulator: mistake report')+'&body='+encodeURIComponent(b)}
+function report(){const p=window.cur?'Drill: '+cur.t+'\nStep: '+((window.i||0)+1)+'\nQuestion: '+(((cur.st||[])[window.i||0]||{}).q||''):'Checklists / other';const b='Please describe the mistake:\n\n\n---\n'+p+'\nLanguage: '+(H.dataset.lg||'en')+'\nVersion: 2.12';location.href='mailto:andemadhubabu@gmail.com?subject='+encodeURIComponent('LHB simulator: mistake report')+'&body='+encodeURIComponent(b)}
 /* ===== onboarding ===== */
 const OB=[['Practise real faults','Pick a drill and work through it step by step. When asked, tap the right part of the photo.'],['Learn, then test','Use Checklists on the line, Coach to explore, and Daily practice to fix weak spots.'],['Your tools','Search finds anything. Aa changes text size and contrast. My notes keeps your own findings.']];
 const OBT={te:[['నిజమైన లోపాలను సాధన చేయండి','డ్రిల్ ఎంచుకొని దశలవారీగా చేయండి. అడిగినప్పుడు ఫోటోలో సరైన భాగాన్ని తాకండి.'],['నేర్చుకోండి, పరీక్షించుకోండి','లైన్‌లో చెక్‌లిస్ట్‌లు, పరిశీలనకు కోచ్, బలహీన అంశాలకు రోజువారీ సాధన వాడండి.'],['మీ సాధనాలు','సెర్చ్ ఏదైనా కనుగొంటుంది. Aa అక్షర పరిమాణం, కాంట్రాస్ట్ మారుస్తుంది. నా నోట్స్‌లో మీ పరిశీలనలు ఉంచండి.']],hi:[['असली खराबियों का अभ्यास','ड्रिल चुनें और चरण-दर-चरण करें। पूछे जाने पर फ़ोटो में सही भाग छुएँ।'],['सीखें, फिर परखें','लाइन पर चेकलिस्ट, समझने के लिए कोच और कमज़ोर बिंदुओं के लिए दैनिक अभ्यास उपयोग करें।'],['आपके साधन','खोज कुछ भी ढूँढती है। Aa अक्षर आकार और कंट्रास्ट बदलता है। मेरे नोट्स में अपनी बातें रखें।']]};
@@ -4521,5 +4527,5 @@ let tm=0;new MutationObserver(()=>{if(tm)return;tm=setTimeout(()=>{tm=0;try{btn(
 
 try{if(window.TT){TT.te["One entry for each trouble, with the date of the order where the simulator material gives one. Orders differ between zonal railways, so always check the current printed JPO before acting. You can add a photo or a PDF of your zone's JPO to any fault to keep it in the app and read it there. Added files can be viewed but not changed or removed."]="ప్రతి సమస్యకు ఒక ఎంట్రీ ఉంటుంది; సిమ్యులేటర్ సమాచారంలో ఉంటే ఆర్డర్ తేదీ ఇవ్వబడింది. జోనల్ రైల్వేల మధ్య ఆర్డర్లు వేరుగా ఉంటాయి, కాబట్టి చర్య తీసుకునే ముందు ఎప్పుడూ ప్రస్తుత ముద్రిత JPO చూడండి. మీ జోన్ JPO ఫోటో లేదా PDF ను ఏ లోపానికైనా జోడించి యాప్‌లో ఉంచి చదవవచ్చు. జోడించిన ఫైళ్లను చూడవచ్చు, కానీ మార్చలేరు లేదా తొలగించలేరు.";TT.hi["One entry for each trouble, with the date of the order where the simulator material gives one. Orders differ between zonal railways, so always check the current printed JPO before acting. You can add a photo or a PDF of your zone's JPO to any fault to keep it in the app and read it there. Added files can be viewed but not changed or removed."]="हर समस्या के लिए एक प्रविष्टि है; सिमुलेटर सामग्री में जहाँ आदेश की तारीख है वह दी गई है। जोनल रेलवे में आदेश अलग हो सकते हैं, इसलिए कार्रवाई से पहले हमेशा वर्तमान छपा JPO देखें। आप अपने जोन के JPO की फ़ोटो या PDF किसी भी खराबी में जोड़कर ऐप में रख और पढ़ सकते हैं। जोड़ी गई फ़ाइलें देखी जा सकती हैं, बदली या हटाई नहीं जा सकतीं।"}}catch(e){}
 }catch(err){console.error("lhb reset: "+(err&&err.message))}
-</script><!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "6d99895d159f4770bda30974b1f95937"}'></script><!-- End Cloudflare Web Analytics -->
+</script>
 </body></html>
